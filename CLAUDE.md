@@ -57,7 +57,7 @@ models there and bumps `CHANGELOG.md`. Deployments apply them with
 
 ## Stack
 
-- PHP ≥ 8.3, Laravel 13, Filament 5 (Livewire 4), `webbingbrasil/filament-copyactions`
+- PHP ≥ 8.4 (Symfony 8 and activitylog v5 need it), Laravel 13, Filament 5 (Livewire 4), `webbingbrasil/filament-copyactions`
   for the "Copy URL" table action
 - Authentication is **Filament only** (`AdminPanelProvider`): login, password
   reset, profile, and mandatory app-based MFA (`NUDGE_MFA_REQUIRED`; columns
@@ -70,7 +70,7 @@ models there and bumps `CHANGELOG.md`. Deployments apply them with
   `public/css/filament` by `php artisan filament:upgrade` (runs from
   `post-autoload-dump`). Commit the regenerated files after a Filament update.
 - Tests: Pest 5 in `tests/Feature` (JSON endpoint behaviour, auth surface,
-  `make:user`, inheritance cycles).
+  `make:user`, inheritance cycles, audit log).
 - Database: SQLite by default (`database/database.sqlite`, gitignored).
 
 ## Local development
@@ -112,4 +112,22 @@ tests at a real database, because tests use `RefreshDatabase`.
 - Configuration slugs are the only thing protecting a customer's config from
   being read. They are short and guessable (max 10 chars). The JSON contains no
   credentials, but it reveals customer names and policies.
-- There is no audit log of admin changes yet.
+- **Audit log** (`spatie/laravel-activitylog` v5, table `activity_log`, read-only
+  in the panel under "Audit log", `App\Filament\Resources\ActivityResource`):
+  - Log `audit`: create/update/delete of `Configuration`, `MajorOperatingSystem`,
+    `MinorOperatingSystem`, `HardwareModel` (trait `App\Models\Concerns\RecordsAuditLog`)
+    and `User`, with the acting user, old/new values, IP and user agent
+    (`App\Support\LogActivityAction`). New models that admins can edit must use
+    the trait.
+  - `User` logs only `name`, `email`, `email_verified_at`. Changes to the password
+    or MFA secret/recovery codes are logged by name only (`changed_secrets`), never
+    their values. Keep it that way when adding sensitive columns.
+  - Log `auth`: sign-in, sign-out, failed sign-in (wrong password, wrong MFA code,
+    rate limit; with the attempted email) and password reset
+    (`App\Auth\RecordAuthenticationActivity`, `App\Filament\Pages\Auth\Login`).
+  - Changes made outside Eloquent are not logged per record: the seeders upsert
+    via the query builder (`UpdateSeeder` writes one `seeded` entry), and direct
+    database access bypasses the log entirely. Anyone with database or shell
+    access can alter the log, so it guards against panel misuse, not against a
+    compromised server.
+  - Nothing deletes old entries automatically (`activitylog:clean` is not scheduled).

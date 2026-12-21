@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Audit log (read-only, "Audit log" in the admin panel): records who created, changed or deleted which configuration, macOS version, hardware model or user, with old and new values, time and IP address. Password and MFA changes are recorded without their values
+- The audit log also records sign-ins, sign-outs, failed sign-ins (wrong password, wrong MFA code, rate limit) and password resets
+- Database migration for the `activity_log` table
+
 ### Security
 
 - Removed self-registration: Jetstream/Fortify exposed `/register`, and every registered account had full access to the admin panel
@@ -18,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Upgraded to Laravel 13, Filament 5, Livewire 4 and Pest 5; PHP 8.3 or newer is required
+- Upgraded to Laravel 13, Filament 5, Livewire 4 and Pest 5; PHP 8.4 or newer is required
 - Removed Laravel Jetstream, Fortify and Sanctum, including their views, routes and the Vite/Tailwind front-end build (Filament provides login, password reset and profile)
 - Database migration drops the Jetstream leftovers (old two-factor secrets, `personal_access_tokens`) and adds the Filament MFA columns. Users who had set up 2FA in Jetstream have to set it up again in Filament
 

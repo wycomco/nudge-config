@@ -60,7 +60,7 @@ To create a first user account you may use the interactive Artisan command `make
 php artisan make:user
 ```
 
-Requirements: PHP 8.3 or newer. No Node.js build step is needed; Filament ships its own assets.
+Requirements: PHP 8.4 or newer. No Node.js build step is needed; Filament ships its own assets.
 
 There is no self-registration: every account is created with `make:user` and has full admin rights. Every user has to set up an authenticator app (multi-factor authentication) on first sign-in (`NUDGE_MFA_REQUIRED`).
 

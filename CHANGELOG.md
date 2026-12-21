@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
 ### Added
 
 - Audit log (read-only, "Audit log" in the admin panel): records who created, changed or deleted which configuration, macOS version, hardware model or user, with old and new values, time and IP address. Password and MFA changes are recorded without their values

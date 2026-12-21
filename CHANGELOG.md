@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `php artisan optimize` failed during deployment because the `resources/views` directory was missing
+- No more deprecation warnings for `PDO::MYSQL_ATTR_SSL_CA` on PHP 8.5
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

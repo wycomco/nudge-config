@@ -21,6 +21,7 @@ class MajorOperatingSystemSeeder extends Seeder
                 ['name' => 'macOS 14 Sonoma', 'version' => '14', 'about_update_url' => 'https://www.apple.com/macos/sonoma/', 'major_upgrade_app_path' => '/Applications/Install macOS Sonoma.app'],
                 ['name' => 'macOS 15 Sequoia', 'version' => '15', 'about_update_url' => 'https://www.apple.com/macos/macos-sequoia/', 'major_upgrade_app_path' => '/Applications/Install macOS Sequoia.app'],
                 ['name' => 'macOS 26 Tahoe', 'version' => '26', 'about_update_url' => 'https://www.apple.com/os/macos/', 'major_upgrade_app_path' => '/Applications/Install macOS Tahoe.app'],
+                ['name' => 'macOS 27 Golden Gate', 'version' => '27', 'about_update_url' => 'https://www.apple.com/os/macos/', 'major_upgrade_app_path' => '/Applications/Install macOS Golden Gate.app'],
             ],
             ['version'],
             ['name', 'about_update_url', 'major_upgrade_app_path']

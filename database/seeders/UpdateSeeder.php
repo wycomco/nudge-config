@@ -17,5 +17,11 @@ class UpdateSeeder extends Seeder
             MinorOperatingSystemSeeder::class,
             HardwareModelSeeder::class,
         ]);
+
+        // The seeders upsert through the query builder, which fires no model events,
+        // so record the data update as a whole.
+        activity('audit')
+            ->event('seeded')
+            ->log('macOS versions and hardware models updated by UpdateSeeder');
     }
 }

@@ -2,11 +2,12 @@
 
 namespace App\Console\Commands;
 
-use Exception;
+use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class MakeUser extends Command
 {
@@ -22,80 +23,53 @@ class MakeUser extends Command
      *
      * @var string
      */
-    protected $description = 'Create a new application user';
-
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
+    protected $description = 'Create a new administrator account for the admin panel';
 
     /**
      * Execute the console command.
-     *
-     * @return mixed
      */
-    public function handle()
+    public function handle(): int
     {
         $email = $this->ask('What is the new user\'s email address?');
-        $name = $this->ask('What ist the new user\'s name?') ?: '';
-        $password = Hash::make($this->secret('What is the new user\'s password? (blank generates a random one)')) ?: Str::random(32);
-        $generateApiKey = $this->confirm('Do you want to generate an API key for this user??');
-        $sendReset = $this->confirm('Do you want to send a password reset email?');
+        $name = $this->ask('What is the new user\'s name?') ?: '';
+        $password = $this->secret('What is the new user\'s password? (leave blank to generate a random one)');
+        $generated = blank($password);
 
-        try {
-            app('db')->beginTransaction();
-            $this->validateEmail($email);
-            $user = app(config('auth.providers.users.model'))->create(compact('email', 'name', 'password'));
-
-            if($generateApiKey) {
-                $token = Str::random(60);
-                $user->forceFill([
-                    'api_token' => hash('sha256', $token)
-                ])->save();
-            }
-
-            if ($sendReset) {
-                Password::sendResetLink(compact('email'));
-                $this->info("Sent password reset email to {$email}");
-            }
-
-            $this->info("Created new user for email {$email}");
-
-            if($generateApiKey) {
-                $this->info("Created the following API key for this user: {$token}");
-            }
-
-            app('db')->commit();
-
-        } catch (Exception $e) {
-            $this->error($e->getMessage());
-            $this->error('The user was not created');
-            app('db')->rollBack();
+        if ($generated) {
+            $password = Str::password(32);
         }
 
-        return true;
-    }
+        $validator = Validator::make(compact('email', 'password'), [
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', PasswordRule::min(12)],
+        ]);
 
-    /**
-     * Determine if the given email address already exists.
-     *
-     * @param  string  $email
-     * @return void
-     *
-     * @throws \InvalidArgumentException
-     */
-    private function validateEmail($email)
-    {
-        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new \InvalidArgumentException('Email address not valid');
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $error) {
+                $this->error($error);
+            }
+            $this->error('The user was not created.');
+
+            return self::FAILURE;
         }
-        if (app(config('auth.providers.users.model'))->where('email', $email)->exists()) {
-            throw new \InvalidArgumentException('Email address already in use');
+
+        // The "hashed" cast on the model hashes the password.
+        $user = User::create(compact('email', 'name', 'password'));
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        $this->info("Created new user for email {$email}.");
+
+        if ($generated) {
+            if ($this->confirm('Send a password reset email so the user can choose a password?', true)) {
+                Password::sendResetLink(['email' => $email]);
+                $this->info("Sent password reset email to {$email}.");
+            } else {
+                $this->warn("Generated password (shown once): {$password}");
+            }
         }
+
+        $this->line('The user has to set up an authenticator app (MFA) on first sign-in.');
+
+        return self::SUCCESS;
     }
 }

@@ -1,0 +1,115 @@
+# CLAUDE.md
+
+Guidance for working on this repository.
+
+## What this is
+
+**Nudge Config** is a small Laravel + Filament web app that wycomco uses to manage
+[Nudge](https://github.com/macadmins/nudge) configurations for many customer
+environments at once. Production instance: `https://nudge-config.wycomco.de`.
+
+Two halves:
+
+1. **Admin panel** (`/admin`, Filament). Staff maintain:
+   - **Configurations** (one per customer/environment, addressed by a short `slug`)
+   - **Major / minor macOS versions** with release dates and "about update" URLs
+   - **Hardware models** (model identifiers like `Mac15,3`) with the highest macOS
+     major version each model supports
+2. **Public JSON endpoint** that Nudge on the Macs reads:
+   `GET /macos/config/{slug}/model/{hw.model}` → `JsonConfigController@show`
+   (rate limited, `throttle:nudge-config`). Nudge's LaunchAgent calls it with
+   `-json-url`. It has no authentication on purpose, because Nudge cannot send
+   credentials (see README "Usage").
+
+Everything an admin enters ends up on customer Macs (button paths, URLs, texts).
+Treat admin access as highly privileged.
+
+## How the JSON is computed (`App\Models\Configuration::resolveNudgeConfig`)
+
+- Look up the `HardwareModel` whose `model_identifier` JSON array contains the
+  requested model (404 if unknown).
+- Target OS = the *lower* of the hardware's max major OS and the configuration's
+  (inherited) max major OS. If neither is set, use the newest major OS in the DB.
+  Within that major, take the newest minor release that is older than
+  `minor_update_deferral_days`.
+- `nudge_config` (Filament Builder JSON: blocks `optionalFeatures`,
+  `userExperience`, `userInterface`) is merged over the parent configuration's
+  effective config (`parent_configuration`, recursive inheritance; deferral days
+  and max OS are inherited the same way). The form rejects inheritance cycles.
+- Two `osVersionRequirements` are emitted: a minor one (targeted at the current
+  major) and a `default` one. `requiredInstallationDate` = release date +
+  deferral days + user deferral days. `aboutUpdateURLs` are localised for every
+  entry of `NUDGE_LOCALES` by rewriting Apple URLs (`localizeAppleUrl`).
+- `null` values are stripped from the output (empty form fields are stored as
+  null, and Nudge fails on null).
+- App-specific settings live in `config/nudge.php` (env `NUDGE_*`).
+
+`App\Models\NudgeConfig` is an unused leftover that holds a sample Nudge config.
+
+## Data maintenance
+
+macOS releases and hardware models ship as **seeders** (upserts) in
+`database/seeders/`: `MajorOperatingSystemSeeder`, `MinorOperatingSystemSeeder`
+and `HardwareModelSeeder`. A typical "feature" commit adds new minor versions or
+models there and bumps `CHANGELOG.md`. Deployments apply them with
+`php artisan db:seed UpdateSeeder --force`. `UsersSeeder` only runs in
+`APP_ENV=local` and prints a random password.
+
+## Stack
+
+- PHP ≥ 8.3, Laravel 13, Filament 5 (Livewire 4), `webbingbrasil/filament-copyactions`
+  for the "Copy URL" table action
+- Authentication is **Filament only** (`AdminPanelProvider`): login, password
+  reset, profile, and mandatory app-based MFA (`NUDGE_MFA_REQUIRED`; columns
+  `app_authentication_secret` / `app_authentication_recovery_codes`).
+  There is no registration and no API. Accounts are created with
+  `php artisan make:user`, and every user is an admin (`User::canAccessPanel`).
+- Jetstream/Fortify/Sanctum and the Vite/Tailwind front-end were removed in the
+  2026-12 security upgrade. Don't reintroduce them.
+- No Node build: Filament's assets are published to `public/js/filament`,
+  `public/css/filament` by `php artisan filament:upgrade` (runs from
+  `post-autoload-dump`). Commit the regenerated files after a Filament update.
+- Tests: Pest 5 in `tests/Feature` (JSON endpoint behaviour, auth surface,
+  `make:user`, inheritance cycles).
+- Database: SQLite by default (`database/database.sqlite`, gitignored).
+
+## Local development
+
+PHP and Composer come from Laravel Herd (`php`/`composer` are shell aliases for
+`herd php`/`herd composer`; in non-interactive shells call `herd php` directly).
+
+```bash
+composer install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite && php artisan migrate --seed   # prints the local admin password
+php artisan serve
+php artisan test
+```
+
+`phpunit.xml` runs tests on in-memory SQLite with its own `APP_KEY`. Never point
+tests at a real database, because tests use `RefreshDatabase`.
+
+## Upgrading dependencies
+
+- `composer outdated -D` and `composer audit` must be clean before a release.
+- Filament major upgrades: `composer require filament/upgrade:"^N.0" --dev -W`,
+  run `vendor/bin/filament-vN` (pipe empty input to accept the default `app`
+  directory), follow the printed commands, then remove `filament/upgrade`.
+- After upgrading, run the tests and open the admin panel. Check that saving a
+  configuration leaves the JSON output unchanged.
+
+## Conventions
+
+- Git flow: `main` (releases), `develop`, `feature/*`, `release/*`. A release
+  merges `release/x.y.z` into `main` and back into `develop`.
+- Keep `CHANGELOG.md` (Keep a Changelog) updated with every user-visible change.
+
+## Security notes
+
+- Only the JSON endpoint, `/up`, and Filament's login and password-reset pages
+  may be reachable without authentication. `tests/Feature/AuthenticationSurfaceTest.php`
+  guards this.
+- Configuration slugs are the only thing protecting a customer's config from
+  being read. They are short and guessable (max 10 chars). The JSON contains no
+  credentials, but it reveals customer names and policies.
+- There is no audit log of admin changes yet.

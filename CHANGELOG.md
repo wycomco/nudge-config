@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Removed self-registration: Jetstream/Fortify exposed `/register`, and every registered account had full access to the admin panel
+- Multi-factor authentication (authenticator app with recovery codes) is now required for all admin users (`NUDGE_MFA_REQUIRED`)
+- Rate limit for the public JSON endpoint (`NUDGE_RATE_LIMIT_PER_MINUTE`, default 600 requests per minute and IP)
+- The local database seeder creates the first admin with a random password instead of `admin`
+- `make:user` no longer creates accounts with an empty password and enforces a minimum password length of 12 characters
+- Updated all dependencies; `composer audit` reports no advisories (previously 171 advisories in 29 packages)
+
+### Changed
+
+- Upgraded to Laravel 13, Filament 5, Livewire 4 and Pest 5; PHP 8.3 or newer is required
+- Removed Laravel Jetstream, Fortify and Sanctum, including their views, routes and the Vite/Tailwind front-end build (Filament provides login, password reset and profile)
+- Database migration drops the Jetstream leftovers (old two-factor secrets, `personal_access_tokens`) and adds the Filament MFA columns. Users who had set up 2FA in Jetstream have to set it up again in Filament
+
+### Fixed
+
+- Null values from empty form fields are no longer sent to Nudge
+- Configurations can no longer inherit from each other in a cycle
+- `HardwareModelSeeder` can run more than once per process
+- Fresh installs no longer depend on Fortify in an old migration
+
 ## [0.3.5] - 2026-01-29
 
 ### Added

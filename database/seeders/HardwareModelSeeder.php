@@ -22,13 +22,10 @@ class HardwareModelSeeder extends Seeder
             '15' => null,
         ];
 
-        function get_major_id($version)
-        {
-            return DB::table('major_operating_systems')->where('version', $version)->value('id');
-        }
-
+        // Resolve the database ids of the major versions. (A closure instead of a named
+        // function, which would fail with "cannot redeclare" if the seeder runs twice.)
         array_walk($major_versions, function (&$value, $key) {
-            $value = get_major_id($key);
+            $value = DB::table('major_operating_systems')->where('version', $key)->value('id');
         });
 
         HardwareModel::upsert([

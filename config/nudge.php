@@ -32,4 +32,28 @@ return [
 
     'locales' => explode(',', env('NUDGE_LOCALES', 'en-us,de-de,fr-fr,es-es')),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Rate Limit
+    |--------------------------------------------------------------------------
+    |
+    | Maximum number of requests per minute and client IP address for the
+    | public JSON endpoint. Keep it high enough for many Macs behind one NAT.
+    |
+    */
+
+    'rate_limit_per_minute' => env('NUDGE_RATE_LIMIT_PER_MINUTE', 600),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Multi-Factor Authentication
+    |--------------------------------------------------------------------------
+    |
+    | Require every admin user to set up an authenticator app (TOTP).
+    | Only disable this for local development.
+    |
+    */
+
+    'mfa_required' => env('NUDGE_MFA_REQUIRED', true),
+
 ];

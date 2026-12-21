@@ -2,20 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Configuration;
 use App\Models\HardwareModel;
-use App\Nudge\Config;
-
-use function Pest\version;
 
 class JsonConfigController extends Controller
 {
-    public function show(Configuration $config, String $model_identifier)
+    public function show(Configuration $config, string $model)
     {
-        $hardwareModel = HardwareModel::whereJsonContains('model_identifier', $model_identifier)->first();
+        $hardwareModel = HardwareModel::whereJsonContains('model_identifier', $model)->first();
 
-        if(is_null($hardwareModel)) {
+        if (is_null($hardwareModel)) {
             abort(404);
         }
 

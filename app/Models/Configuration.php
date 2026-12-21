@@ -58,7 +58,24 @@ class Configuration extends Model
 
         $nudgeConfig['osVersionRequirements'] = $this->generateOsVersionRequirement($maxOS);
 
-        return $nudgeConfig;
+        // Empty form fields are stored as null. Nudge does not accept null values
+        // (it expects the key to be absent to fall back to its defaults).
+        return self::withoutNullValues(json_decode(json_encode($nudgeConfig), true));
+    }
+
+    private static function withoutNullValues(array $data): array
+    {
+        $result = [];
+
+        foreach ($data as $key => $value) {
+            if (is_null($value)) {
+                continue;
+            }
+
+            $result[$key] = is_array($value) ? self::withoutNullValues($value) : $value;
+        }
+
+        return array_is_list($data) ? array_values($result) : $result;
     }
 
     private function generateOsVersionRequirement(MinorOperatingSystem $targetVersion): array{

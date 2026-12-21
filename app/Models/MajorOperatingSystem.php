@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasDataSource;
 use App\Models\Concerns\RecordsAuditLog;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class MajorOperatingSystem extends Model
 {
+    use HasDataSource;
     use HasFactory;
     use RecordsAuditLog;
 
@@ -40,4 +43,20 @@ class MajorOperatingSystem extends Model
      * @var array
      */
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Only active major versions are ever targeted. The SOFA sync creates new
+     * major versions inactive until an admin approves them.
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('is_active', true);
+    }
 }

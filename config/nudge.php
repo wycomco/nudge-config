@@ -56,4 +56,23 @@ return [
 
     'mfa_required' => env('NUDGE_MFA_REQUIRED', true),
 
+    /*
+    |--------------------------------------------------------------------------
+    | SOFA Sync
+    |--------------------------------------------------------------------------
+    |
+    | macOS versions and hardware models are synced daily with the SOFA feed
+    | (https://sofa.macadmins.io), see `php artisan nudge:sync-sofa`.
+    | Requires the Laravel scheduler (cron: `php artisan schedule:run`).
+    |
+    */
+
+    'sofa' => [
+        'enabled' => env('NUDGE_SOFA_SYNC', true),
+        'url' => env('NUDGE_SOFA_URL', 'https://sofafeed.macadmins.io/v2/macos_data_feed.json'),
+        'time' => env('NUDGE_SOFA_SYNC_TIME', '05:30'),
+        // Releases older than this are left as they are (SOFA's history is incomplete).
+        'max_age_days' => env('NUDGE_SOFA_MAX_AGE_DAYS', 365),
+    ],
+
 ];

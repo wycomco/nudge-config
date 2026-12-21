@@ -8,6 +8,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
+use App\Enums\DataSource;
 use Filament\Forms;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Enums\Alignment;
@@ -54,9 +55,15 @@ class MinorOperatingSystemsRelationManager extends RelationManager
                     ->color('info')
                     ->url(fn ($record) => $record->about_update_url)
                     ->openUrlInNewTab(),
+                Tables\Columns\TextColumn::make('source')
+                    ->badge()
+                    ->formatStateUsing(fn (DataSource $state) => $state->label())
+                    ->color(fn (DataSource $state) => $state->color())
+                    ->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('source')
+                    ->options(collect(DataSource::cases())->mapWithKeys(fn (DataSource $source) => [$source->value => $source->label()])),
             ])
             ->headerActions([
                 CreateAction::make(),

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasDataSource;
 use App\Models\Concerns\RecordsAuditLog;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class MinorOperatingSystem extends Model
 {
+    use HasDataSource;
     use HasFactory;
     use RecordsAuditLog;
 

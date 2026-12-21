@@ -8,7 +8,10 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\MajorOperatingSystemResource\Pages;
 use App\Filament\Resources\MajorOperatingSystemResource\RelationManagers;
+use App\Enums\DataSource;
 use App\Models\MajorOperatingSystem;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -35,6 +38,14 @@ class MajorOperatingSystemResource extends Resource
                     ->maxLength(255),
                 Forms\Components\TextInput::make('major_upgrade_app_path')
                     ->required(),
+                Forms\Components\TextInput::make('about_update_url')
+                    ->label('About update URL')
+                    ->url()
+                    ->maxLength(255),
+                Forms\Components\Toggle::make('is_active')
+                    ->label('Active')
+                    ->helperText('Only active major versions are targeted. The SOFA sync adds new major versions inactive.')
+                    ->default(true),
             ]);
     }
 
@@ -48,6 +59,14 @@ class MajorOperatingSystemResource extends Resource
                 Tables\Columns\TextColumn::make('version')
                     ->searchable()
                     ->sortable(),
+                Tables\Columns\IconColumn::make('is_active')
+                    ->label('Active')
+                    ->boolean()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('source')
+                    ->badge()
+                    ->formatStateUsing(fn (DataSource $state) => $state->label())
+                    ->color(fn (DataSource $state) => $state->color()),
                 Tables\Columns\TextColumn::make('minor_operating_systems_count')
                     ->label('Minor OS')
                     ->counts('minorOperatingSystems')
@@ -63,6 +82,7 @@ class MajorOperatingSystemResource extends Resource
             ->defaultSort('name', 'desc')
             ->persistSortInSession()
             ->recordActions([
+                self::approveAction(),
                 EditAction::make(),
             ])
             ->toolbarActions([
@@ -70,6 +90,35 @@ class MajorOperatingSystemResource extends Resource
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Activates a major version that the SOFA sync added inactive.
+     */
+    public static function approveAction(): Action
+    {
+        return Action::make('approve')
+            ->label('Approve')
+            ->icon('heroicon-o-check-circle')
+            ->color('success')
+            ->visible(fn (MajorOperatingSystem $record) => ! $record->is_active)
+            ->modalHeading(fn (MajorOperatingSystem $record) => "Approve {$record->name}")
+            ->modalDescription('Once approved, configurations without a maximum major version target this version as soon as its first release is older than their deferral days. Check the installer path and the URL first.')
+            ->fillForm(fn (MajorOperatingSystem $record) => $record->only(['major_upgrade_app_path', 'about_update_url']))
+            ->schema([
+                Forms\Components\TextInput::make('major_upgrade_app_path')
+                    ->required(),
+                Forms\Components\TextInput::make('about_update_url')
+                    ->label('About update URL')
+                    ->url()
+                    ->required(),
+            ])
+            ->modalSubmitActionLabel('Approve')
+            ->action(function (MajorOperatingSystem $record, array $data) {
+                $record->update([...$data, 'is_active' => true]);
+
+                Notification::make()->success()->title("{$record->name} is active")->send();
+            });
     }
 
     public static function getRelations(): array

@@ -117,12 +117,12 @@ class HardwareModelSeeder extends Seeder
             ['name' => 'Mac mini (M6)', 'model_identifier' => '["Mac18,5"]', 'board_identifier' => '["J873gAP"]', 'max_major_operating_system' => NULL],
             ['name' => 'Mac Pro (Late 2013)', 'model_identifier' => '["MacPro6,1"]', 'board_identifier' => '["Mac-F60DEB81FF30ACF6"]', 'max_major_operating_system' => $major_versions['12']],
             ['name' => 'Mac Pro (2019)', 'model_identifier' => '["MacPro7,1"]', 'board_identifier' => '["Mac-27AD2F918AE68F61"]', 'max_major_operating_system' => $major_versions['26']],
-            ['name' => 'Mac Pro (Rack 2019)', 'model_identifier' => '["MacPro7,1"]', 'board_identifier' => '["Mac-27AD2F918AE68F61"]', 'max_major_operating_system' => $major_versions['26']],
             ['name' => 'Mac Pro (2023)', 'model_identifier' => '["Mac14,8"]', 'board_identifier' => '["J180dAP"]', 'max_major_operating_system' => NULL],
             ['name' => 'Mac Studio (2022)', 'model_identifier' => '["Mac13,1", "Mac13,2"]', 'board_identifier' => '["J375cAP", "J375dAP"]', 'max_major_operating_system' => NULL],
             ['name' => 'Mac Studio (2023)', 'model_identifier' => '["Mac14,13", "Mac14,14"]', 'board_identifier' => '["J475cAP", "J475dAP"]', 'max_major_operating_system' => NULL],
             ['name' => 'Mac Studio (2025)', 'model_identifier' => '["Mac15,14", "Mac16,9"]', 'board_identifier' => '["J575cAP", "J575dAP"]', 'max_major_operating_system' => NULL],
             ['name' => 'Mac Studio (M5 Max or M5 Ultra)', 'model_identifier' => '["Mac17,14", "Mac17,15"]', 'board_identifier' => '["J775cAP", "J775dAP"]', 'max_major_operating_system' => NULL],
+            ['name' => 'Apple Virtual Machine', 'model_identifier' => '["VirtualMac2,1"]', 'board_identifier' => '["VMA2MACOSAP"]', 'max_major_operating_system' => NULL],
         ], ['name'], ['model_identifier', 'board_identifier', 'max_major_operating_system']);
     }
 }

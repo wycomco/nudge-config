@@ -83,7 +83,7 @@ class MinorOperatingSystemSeeder extends Seeder
 
         DB::table('minor_operating_systems')->upsert(
             [
-                ['major_operating_system_id' => $major_id, 'version' => '14.0', 'release_date' => '2023-09-22', 'about_update_url' => ''],
+                ['major_operating_system_id' => $major_id, 'version' => '14.0', 'release_date' => '2023-09-26', 'about_update_url' => ''],
                 ['major_operating_system_id' => $major_id, 'version' => '14.1', 'release_date' => '2023-10-25', 'about_update_url' => ''],
                 ['major_operating_system_id' => $major_id, 'version' => '14.1.1', 'release_date' => '2023-11-07', 'about_update_url' => ''],
                 ['major_operating_system_id' => $major_id, 'version' => '14.1.2', 'release_date' => '2023-11-30', 'about_update_url' => ''],

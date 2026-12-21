@@ -68,11 +68,22 @@ There is no self-registration: every account is created with `make:user` and has
 
 ## Updating
 
-We are trying to keep the provided data for operating systems and hardware models up to date. So if you update the application you may want to use the provided seeders to update these database tables in your deployment:
+macOS versions and hardware models are synced daily with the [SOFA feed](https://sofa.macadmins.io). This needs the Laravel scheduler, so add this cron entry (on Laravel Forge: "Scheduler", every minute):
 
 ```shell
-php artisan db:seed UpdateSeeder --force
+php artisan schedule:run
 ```
+
+You can also start the sync with "Sync with SOFA" in the admin panel, or on the command line (`--dry-run` only shows what would change):
+
+```shell
+php artisan nudge:sync-sofa --dry-run
+php artisan nudge:sync-sofa
+```
+
+The sync never changes entries you created or edited in the admin panel, never deletes anything and only takes releases of the last 365 days. New **major** versions are added *inactive*: they are not offered to any Mac until an admin approves them ("Approve" in the Major Operating Systems list); all admins get an email when one is waiting. A failed sync is mailed to all admins as well, so make sure mail is configured.
+
+The seeders (`php artisan db:seed UpdateSeeder --force`) still provide the initial data, but they overwrite entries edited in the panel, so don't run them on every deployment.
 
 ## Configuration
 
@@ -99,6 +110,12 @@ NUDGE_RATE_LIMIT_PER_MINUTE=600
 
 # Require multi-factor authentication for all admin users
 NUDGE_MFA_REQUIRED=true
+
+# Daily sync with the SOFA feed (time in the app's timezone), and how many days back releases are synced
+NUDGE_SOFA_SYNC=true
+NUDGE_SOFA_URL="https://sofafeed.macadmins.io/v2/macos_data_feed.json"
+NUDGE_SOFA_SYNC_TIME="05:30"
+NUDGE_SOFA_MAX_AGE_DAYS=365
 ```
 
 Please make sure to rebuild the [config cache](https://laravel.com/docs/13.x/configuration#configuration-caching) after adjusting these settings:

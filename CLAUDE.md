@@ -28,6 +28,7 @@ Treat admin access as highly privileged.
 
 - Look up the `HardwareModel` whose `model_identifier` JSON array contains the
   requested model (404 if unknown).
+- Only **active** major versions are considered (`MajorOperatingSystem::active()`).
 - Target OS = the *lower* of the hardware's max major OS and the configuration's
   (inherited) max major OS. If neither is set, use the newest major OS in the DB.
   Within that major, take the newest minor release that is older than
@@ -48,12 +49,33 @@ Treat admin access as highly privileged.
 
 ## Data maintenance
 
-macOS releases and hardware models ship as **seeders** (upserts) in
-`database/seeders/`: `MajorOperatingSystemSeeder`, `MinorOperatingSystemSeeder`
-and `HardwareModelSeeder`. A typical "feature" commit adds new minor versions or
-models there and bumps `CHANGELOG.md`. Deployments apply them with
-`php artisan db:seed UpdateSeeder --force`. `UsersSeeder` only runs in
-`APP_ENV=local` and prints a random password.
+macOS releases and hardware models come from two places:
+
+1. **SOFA sync** (`php artisan nudge:sync-sofa`, `App\Services\Sofa\SofaSync`),
+   scheduled daily (`routes/console.php`, needs the cron `php artisan schedule:run`)
+   and available as "Sync with SOFA" on the Major OS and Hardware lists. It reads
+   the SOFA feed (`NUDGE_SOFA_URL`) and:
+   - matches by version (macOS) and model identifier (hardware), never by name;
+   - never changes rows whose `source` is `manual` (any save by a signed-in admin
+     sets it, `App\Models\Concerns\HasDataSource`); differences are logged once
+     as `sofa_differs`;
+   - creates new **major** versions with `is_active = false`. Inactive majors are
+     never targeted; an admin approves them ("Approve" action), and all admins get
+     a mail (`MajorVersionAwaitingApproval`);
+   - only syncs releases of the last `NUDGE_SOFA_MAX_AGE_DAYS` (365) days, and drops
+     releases with future dates, a device scope other than `universal`, or a date
+     later than a higher version of the same major (SOFA has placeholder dates for
+     old releases). Links are only taken from `support.apple.com`;
+   - never deletes, writes in one transaction, skips the run if the feed's
+     `UpdateHash` is unchanged (`--force`), and supports `--dry-run`;
+   - marks its audit log entries with `via: SOFA sync`; a failed scheduled run
+     mails all admins (at most once a day).
+2. **Seeders** (upserts) in `database/seeders/`: `MajorOperatingSystemSeeder`,
+   `MinorOperatingSystemSeeder` and `HardwareModelSeeder`. They are the initial
+   data for new installations (`source = seeder`). `UpdateSeeder` overwrites rows
+   regardless of `source`, so don't run it in deployments that use the SOFA sync.
+
+`UsersSeeder` only runs in `APP_ENV=local` and prints a random password.
 
 ## Stack
 

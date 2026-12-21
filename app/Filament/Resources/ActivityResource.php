@@ -86,6 +86,7 @@ class ActivityResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('causer.name')
                     ->label('Who')
+                    ->state(fn (Activity $record) => $record->causer?->getAttribute('name') ?? $record->getProperty('via'))
                     ->placeholder('—')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('event')
@@ -130,6 +131,8 @@ class ActivityResource extends Resource
                         'login_rate_limited' => 'login_rate_limited',
                         'password_reset' => 'password_reset',
                         'seeded' => 'seeded',
+                        'sofa_synced' => 'sofa_synced',
+                        'sofa_differs' => 'sofa_differs',
                     ]),
                 SelectFilter::make('subject_type')
                     ->label('What')
@@ -219,12 +222,18 @@ class ActivityResource extends Resource
 
     private static function causerLabel(Activity $record): string
     {
+        $via = $record->getProperty('via') ? " via {$record->getProperty('via')}" : '';
+
         if ($record->causer) {
-            return "{$record->causer->getAttribute('name')} (#{$record->causer_id})";
+            return "{$record->causer->getAttribute('name')} (#{$record->causer_id}){$via}";
         }
 
         if ($record->causer_id) {
-            return "Deleted user #{$record->causer_id}";
+            return "Deleted user #{$record->causer_id}{$via}";
+        }
+
+        if ($record->getProperty('via')) {
+            return $record->getProperty('via');
         }
 
         return $record->getProperty('source') === 'console' ? 'Console / deployment' : 'Not signed in';
@@ -234,7 +243,7 @@ class ActivityResource extends Resource
     {
         return match ($event) {
             'created', 'login' => 'success',
-            'updated', 'password_reset', 'seeded' => 'warning',
+            'updated', 'password_reset', 'seeded', 'sofa_synced', 'sofa_differs' => 'warning',
             'deleted', 'login_failed', 'mfa_failed', 'login_rate_limited' => 'danger',
             default => 'gray',
         };

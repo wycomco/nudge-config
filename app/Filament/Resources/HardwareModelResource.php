@@ -8,6 +8,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\HardwareModelResource\Pages;
 use App\Filament\Resources\HardwareModelResource\RelationManagers;
+use App\Enums\DataSource;
 use App\Models\HardwareModel;
 use Filament\Forms;
 use Filament\Forms\Components\Repeater;
@@ -76,11 +77,17 @@ class HardwareModelResource extends Resource
                     ->listWithLineBreaks()
                     ->searchable()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('source')
+                    ->badge()
+                    ->formatStateUsing(fn (DataSource $state) => $state->label())
+                    ->color(fn (DataSource $state) => $state->color())
+                    ->sortable(),
             ])
             ->defaultSort('name', 'asc')
             ->persistSortInSession()
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('source')
+                    ->options(collect(DataSource::cases())->mapWithKeys(fn (DataSource $source) => [$source->value => $source->label()])),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -44,7 +44,8 @@ class Configuration extends Model
             ->sort(fn (MajorOperatingSystem $a, MajorOperatingSystem $b) => version_compare($a->version, $b->version))
             ->first();
 
-        $majors = MajorOperatingSystem::all()
+        // Inactive majors (added by the SOFA sync, not yet approved) are never targeted.
+        $majors = MajorOperatingSystem::active()->get()
             ->filter(fn (MajorOperatingSystem $major) => is_null($cap) || version_compare($major->version, $cap->version, '<='))
             ->sort(fn (MajorOperatingSystem $a, MajorOperatingSystem $b) => version_compare($b->version, $a->version));
 

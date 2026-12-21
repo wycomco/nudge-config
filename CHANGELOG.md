@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- Daily sync of macOS versions and hardware models with the [SOFA feed](https://sofa.macadmins.io) (`php artisan nudge:sync-sofa`, "Sync with SOFA" in the admin panel). Needs the Laravel scheduler (`php artisan schedule:run` in cron)
+- Entries created or edited in the admin panel are marked as manual and never changed by the sync; differences to SOFA are noted in the audit log
+- New major versions from SOFA are added inactive and have to be approved by an admin; all admins get an email. Inactive major versions are never offered to Macs
+- Email to all admins when the scheduled sync fails
+- New settings `NUDGE_SOFA_SYNC`, `NUDGE_SOFA_URL`, `NUDGE_SOFA_SYNC_TIME` and `NUDGE_SOFA_MAX_AGE_DAYS`
+
+### Changed
+
+- Major versions can be marked inactive; the Major OS form has fields for "Active" and the "about update" URL
+- The Major OS, Minor OS and Hardware lists show where an entry comes from (seeder, SOFA or manual)
+- Removed the scheduled example command `inspire`
+
 ## [0.4.1] - 2026-12-21
 
 ### Fixed

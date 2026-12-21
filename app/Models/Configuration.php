@@ -32,28 +32,45 @@ class Configuration extends Model
         );
     }
 
+    /**
+     * The newest minor release that is older than the deferral, within the major
+     * versions up to the lowest of the given caps (null caps are ignored).
+     *
+     * @param  array<?MajorOperatingSystem>  $caps
+     */
+    private static function latestMinorReleaseUpTo(array $caps, ?int $deferralDays): ?MinorOperatingSystem
+    {
+        $cap = collect($caps)->filter()
+            ->sort(fn (MajorOperatingSystem $a, MajorOperatingSystem $b) => version_compare($a->version, $b->version))
+            ->first();
+
+        $majors = MajorOperatingSystem::all()
+            ->filter(fn (MajorOperatingSystem $major) => is_null($cap) || version_compare($major->version, $cap->version, '<='))
+            ->sort(fn (MajorOperatingSystem $a, MajorOperatingSystem $b) => version_compare($b->version, $a->version));
+
+        foreach ($majors as $major) {
+            $release = $major->getLatestMinorRelease($deferralDays);
+
+            if (! is_null($release)) {
+                return $release;
+            }
+        }
+
+        return null;
+    }
+
     public function resolveNudgeConfig(?HardwareModel $hardwareModel = null): array
     {
-        $hardwareMaxOS = $hardwareModel->maxMajorOperatingSystem()->get()->first();
+        // Target the lower of the hardware's and the configuration's max major OS
+        // (none set: the newest major OS). If that major has no release older than
+        // the deferral yet, e.g. right after Apple shipped it, fall back to older majors.
+        $maxOS = self::latestMinorReleaseUpTo(
+            [$hardwareModel?->maxMajorOperatingSystem()->first(), $this->effective_max_major_operating_system],
+            $this->effective_minor_update_deferral_days
+        );
 
-        if(!is_null($hardwareMaxOS)) {
-            $hardwareMaxOS = $hardwareMaxOS->getLatestMinorRelease($this->effective_minor_update_deferral_days);
-        }
-
-        $configMaxOS = $this->effective_max_major_operating_system;
-
-        if(!is_null($configMaxOS)) {
-            $configMaxOS = $configMaxOS->getLatestMinorRelease($this->effective_minor_update_deferral_days);
-        }
-
-        $maxOS = $hardwareMaxOS;
-
-        if (!is_null($configMaxOS) && (is_null($maxOS) || version_compare($configMaxOS->version, $maxOS->version) == -1)) {
-            $maxOS = $configMaxOS;
-        }
-
-        if(is_null($maxOS)) {
-            $maxOS = MajorOperatingSystem::orderBy('version', 'desc')->first()->getLatestMinorRelease($this->effective_minor_update_deferral_days);
+        if (is_null($maxOS)) {
+            abort(404, 'No macOS release matches this configuration.');
         }
 
         $nudgeConfig = $this->effective_nudge_config;

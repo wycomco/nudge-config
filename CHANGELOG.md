@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Audit log (read-only, "Audit log" in the admin panel): records who created, changed or deleted which configuration, macOS version, hardware model or user, with old and new values, time and IP address. Password and MFA changes are recorded without their values
 - The audit log also records sign-ins, sign-outs, failed sign-ins (wrong password, wrong MFA code, rate limit) and password resets
 - Database migration for the `activity_log` table
+- Added major version 27 (macOS 27 Golden Gate) with minor versions 27.0 to 27.3
+- Added update info for macOS minor versions up to 26.7.4, 15.8.4 and 14.8.9 (released 2026-02-11 to 2026-12-14)
+- Added hardware models: MacBook Air (13-inch and 15-inch, M5), MacBook Neo, MacBook Pro (14-inch and 16-inch, M5 Pro or M5 Max), MacBook Pro (14-inch and 16-inch, PROLED XDR), MacBook Pro (14-inch, M6), iMac (24-inch, M6, 2026), Mac mini (M5 Pro), Mac mini (M6), Mac Studio (M5 Max or M5 Ultra)
 
 ### Security
 
@@ -27,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded to Laravel 13, Filament 5, Livewire 4 and Pest 5; PHP 8.4 or newer is required
 - Removed Laravel Jetstream, Fortify and Sanctum, including their views, routes and the Vite/Tailwind front-end build (Filament provides login, password reset and profile)
 - Database migration drops the Jetstream leftovers (old two-factor secrets, `personal_access_tokens`) and adds the Filament MFA columns. Users who had set up 2FA in Jetstream have to set it up again in Filament
+- macOS 26 is the last supported major version for the Intel models iMac (Retina 5K, 27-inch, 2020), MacBook Pro (16-inch, 2019), MacBook Pro (13-inch, 2020, Four Thunderbolt 3 ports) and Mac Pro (2019), which macOS 27 no longer supports
 
 ### Fixed
 
@@ -34,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configurations can no longer inherit from each other in a cycle
 - `HardwareModelSeeder` can run more than once per process
 - Fresh installs no longer depend on Fortify in an old migration
+- The JSON endpoint no longer fails with an error 500 when the newest (or maximum) major version has no release older than the configuration's deferral days yet, e.g. right after a new major version was added. It falls back to the newest qualifying release of an older major version (404 if there is none at all)
 
 ## [0.3.5] - 2026-01-29
 

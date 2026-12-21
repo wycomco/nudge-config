@@ -109,6 +109,11 @@ class MinorOperatingSystemSeeder extends Seeder
                 ['major_operating_system_id' => $major_id, 'version' => '14.8.1', 'release_date' => '2025-09-29', 'about_update_url' => 'https://support.apple.com/en-us/125330'],
                 ['major_operating_system_id' => $major_id, 'version' => '14.8.2', 'release_date' => '2025-11-03', 'about_update_url' => 'https://support.apple.com/en-us/125636'],
                 ['major_operating_system_id' => $major_id, 'version' => '14.8.3', 'release_date' => '2025-12-12', 'about_update_url' => 'https://support.apple.com/en-us/125888'],
+                ['major_operating_system_id' => $major_id, 'version' => '14.8.4', 'release_date' => '2026-02-11', 'about_update_url' => 'https://support.apple.com/en-us/126350'],
+                ['major_operating_system_id' => $major_id, 'version' => '14.8.5', 'release_date' => '2026-03-24', 'about_update_url' => 'https://support.apple.com/en-us/126796'],
+                ['major_operating_system_id' => $major_id, 'version' => '14.8.7', 'release_date' => '2026-05-11', 'about_update_url' => 'https://support.apple.com/en-us/127117'],
+                ['major_operating_system_id' => $major_id, 'version' => '14.8.8', 'release_date' => '2026-07-27', 'about_update_url' => 'https://support.apple.com/en-us/128072'],
+                ['major_operating_system_id' => $major_id, 'version' => '14.8.9', 'release_date' => '2026-08-06', 'about_update_url' => 'https://support.apple.com/en-us/148172'],
             ],
             ['version'],
             ['release_date', 'major_operating_system_id', 'about_update_url']
@@ -135,6 +140,16 @@ class MinorOperatingSystemSeeder extends Seeder
                 ['major_operating_system_id' => $major_id, 'version' => '15.7.1', 'release_date' => '2025-09-29', 'about_update_url' => 'https://support.apple.com/en-us/125329'],
                 ['major_operating_system_id' => $major_id, 'version' => '15.7.2', 'release_date' => '2025-11-03', 'about_update_url' => 'https://support.apple.com/en-us/125635'],
                 ['major_operating_system_id' => $major_id, 'version' => '15.7.3', 'release_date' => '2025-12-12', 'about_update_url' => 'https://support.apple.com/en-us/125887'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.7.4', 'release_date' => '2026-02-11', 'about_update_url' => 'https://support.apple.com/en-us/126349'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.7.5', 'release_date' => '2026-03-24', 'about_update_url' => 'https://support.apple.com/en-us/126795'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.7.7', 'release_date' => '2026-05-11', 'about_update_url' => 'https://support.apple.com/en-us/127116'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.7.8', 'release_date' => '2026-07-27', 'about_update_url' => 'https://support.apple.com/en-us/128071'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.7.9', 'release_date' => '2026-08-06', 'about_update_url' => 'https://support.apple.com/en-us/148171'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.8', 'release_date' => '2026-09-14', 'about_update_url' => 'https://support.apple.com/en-us/149043'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.8.1', 'release_date' => '2026-09-28', 'about_update_url' => 'https://support.apple.com/en-us/149229'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.8.2', 'release_date' => '2026-10-26', 'about_update_url' => 'https://support.apple.com/en-us/149523'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.8.3', 'release_date' => '2026-11-09', 'about_update_url' => 'https://support.apple.com/en-us/149720'],
+                ['major_operating_system_id' => $major_id, 'version' => '15.8.4', 'release_date' => '2026-12-14', 'about_update_url' => 'https://support.apple.com/en-us/150145'],
             ],
             ['version'],
             ['release_date', 'major_operating_system_id', 'about_update_url']
@@ -148,6 +163,36 @@ class MinorOperatingSystemSeeder extends Seeder
                 ['major_operating_system_id' => $major_id, 'version' => '26.0.1', 'release_date' => '2025-09-29', 'about_update_url' => 'https://support.apple.com/en-us/125328'],
                 ['major_operating_system_id' => $major_id, 'version' => '26.1', 'release_date' => '2025-11-03', 'about_update_url' => 'https://support.apple.com/en-us/125634'],
                 ['major_operating_system_id' => $major_id, 'version' => '26.2', 'release_date' => '2025-12-12', 'about_update_url' => 'https://support.apple.com/en-us/125886'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.3', 'release_date' => '2026-02-11', 'about_update_url' => 'https://support.apple.com/en-us/126348'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.3.1', 'release_date' => '2026-03-04', 'about_update_url' => ''],
+                ['major_operating_system_id' => $major_id, 'version' => '26.3.2', 'release_date' => '2026-03-10', 'about_update_url' => ''],
+                ['major_operating_system_id' => $major_id, 'version' => '26.4', 'release_date' => '2026-03-24', 'about_update_url' => 'https://support.apple.com/en-us/126794'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.4.1', 'release_date' => '2026-04-09', 'about_update_url' => ''],
+                ['major_operating_system_id' => $major_id, 'version' => '26.5', 'release_date' => '2026-05-11', 'about_update_url' => 'https://support.apple.com/en-us/127115'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.5.1', 'release_date' => '2026-06-01', 'about_update_url' => ''],
+                ['major_operating_system_id' => $major_id, 'version' => '26.5.2', 'release_date' => '2026-06-29', 'about_update_url' => 'https://support.apple.com/en-us/127595'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.6', 'release_date' => '2026-07-27', 'about_update_url' => 'https://support.apple.com/en-us/128067'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.6.1', 'release_date' => '2026-08-06', 'about_update_url' => 'https://support.apple.com/en-us/148170'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.6.2', 'release_date' => '2026-08-17', 'about_update_url' => 'https://support.apple.com/en-us/148281'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.7', 'release_date' => '2026-09-14', 'about_update_url' => 'https://support.apple.com/en-us/149042'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.7.1', 'release_date' => '2026-09-28', 'about_update_url' => 'https://support.apple.com/en-us/149228'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.7.2', 'release_date' => '2026-10-26', 'about_update_url' => 'https://support.apple.com/en-us/149522'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.7.3', 'release_date' => '2026-11-09', 'about_update_url' => 'https://support.apple.com/en-us/149719'],
+                ['major_operating_system_id' => $major_id, 'version' => '26.7.4', 'release_date' => '2026-12-14', 'about_update_url' => 'https://support.apple.com/en-us/150144'],
+            ],
+            ['version'],
+            ['release_date', 'major_operating_system_id', 'about_update_url']
+        );
+
+        $major_id = DB::table('major_operating_systems')->where('version', '27')->value('id');
+
+        DB::table('minor_operating_systems')->upsert(
+            [
+                ['major_operating_system_id' => $major_id, 'version' => '27.0', 'release_date' => '2026-09-14', 'about_update_url' => 'https://support.apple.com/en-us/149035'],
+                ['major_operating_system_id' => $major_id, 'version' => '27.0.1', 'release_date' => '2026-09-28', 'about_update_url' => ''],
+                ['major_operating_system_id' => $major_id, 'version' => '27.2', 'release_date' => '2026-10-26', 'about_update_url' => 'https://support.apple.com/en-us/149521'],
+                ['major_operating_system_id' => $major_id, 'version' => '27.2.1', 'release_date' => '2026-11-09', 'about_update_url' => 'https://support.apple.com/en-us/149718'],
+                ['major_operating_system_id' => $major_id, 'version' => '27.3', 'release_date' => '2026-12-14', 'about_update_url' => 'https://support.apple.com/en-us/150143'],
             ],
             ['version'],
             ['release_date', 'major_operating_system_id', 'about_update_url']

@@ -2,12 +2,17 @@
 
 namespace App\Filament\Resources;
 
+use Closure;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use Illuminate\Support\Facades\Config;
 use App\Filament\Resources\ConfigurationResource\Pages;
 use App\Filament\Resources\ConfigurationResource\RelationManagers;
 use App\Models\Configuration;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,7 +22,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Section;
 use Filament\Support\Enums\Alignment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -28,12 +32,12 @@ class ConfigurationResource extends Resource
 {
     protected static ?string $model = Configuration::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('name')
                     ->required()
                     ->maxLength(255)
@@ -45,7 +49,29 @@ class ConfigurationResource extends Resource
                     ->label('Parent Configuration')
                     ->relationship('parentConfiguration', 'name', ignoreRecord: true)
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    // Prevent inheritance cycles (A -> B -> A), which would make the JSON endpoint recurse endlessly.
+                    ->rules([
+                        fn (?Configuration $record): Closure => function (string $attribute, $value, Closure $fail) use ($record) {
+                            if (is_null($record) || blank($value)) {
+                                return;
+                            }
+
+                            $ancestor = Configuration::find($value);
+                            $visited = [];
+
+                            while ($ancestor && ! in_array($ancestor->id, $visited)) {
+                                if ($ancestor->id === $record->id) {
+                                    $fail('This parent would create an inheritance cycle.');
+
+                                    return;
+                                }
+
+                                $visited[] = $ancestor->id;
+                                $ancestor = $ancestor->parentConfiguration;
+                            }
+                        },
+                    ]),
                 Select::make('max_major_operating_system')
                     ->label('Maximum OS')
                     ->relationship('maxMajorOperatingSystem', 'name')
@@ -313,7 +339,8 @@ class ConfigurationResource extends Resource
                             ->reorderable(false),
                     ])
                     ->collapsible()
-                    ->collapsed(),
+                    ->collapsed()
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -350,16 +377,16 @@ class ConfigurationResource extends Resource
             ])
             ->defaultSort('name', 'asc')
             ->persistSortInSession()
-            ->actions([
+            ->recordActions([
                 CopyAction::make()
                     ->label('Copy URL')
                     ->copyable(fn ($record) => str_replace('REPLACE_ME', '`sysctl hw.model | awk \'{ print \$2 }\'`', route('config', ['config' => $record->slug, 'model' => 'REPLACE_ME'])))
                     ->icon('heroicon-s-link'),
-                Tables\Actions\EditAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

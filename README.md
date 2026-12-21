@@ -46,7 +46,7 @@ These are some screenshots to get an idea of the interface:
 
 ## Installation
 
-Since Nudge Config is based on [Laravel](https://laravel.com) and [Filament](https://filamentphp.com) you find the corresponding information on how to deploy this app in the [Laravel Docs](https://laravel.com/docs/11.x/deployment).
+Since Nudge Config is based on [Laravel](https://laravel.com) and [Filament](https://filamentphp.com) you find the corresponding information on how to deploy this app in the [Laravel Docs](https://laravel.com/docs/13.x/deployment).
 
 You may seed the database with senseful default values, especially an initial configuration, macOS definitions and hardware models using the Artisan command `db:seed`:
 
@@ -60,7 +60,11 @@ To create a first user account you may use the interactive Artisan command `make
 php artisan make:user
 ```
 
-**Important**: When deploying in a local testing environment, please be aware that the database seeder will automatically create a first admin account with a `admin@hostname` as user name and a default password `admin`.
+Requirements: PHP 8.4 or newer. No Node.js build step is needed; Filament ships its own assets.
+
+There is no self-registration: every account is created with `make:user` and has full admin rights. Every user has to set up an authenticator app (multi-factor authentication) on first sign-in (`NUDGE_MFA_REQUIRED`).
+
+**Note**: In a local environment (`APP_ENV=local`) the database seeder creates a first admin account `admin@<hostname of APP_URL>` with a random password that is printed once on the console.
 
 ## Updating
 
@@ -89,9 +93,15 @@ NUDGE_MAJOR_UPDATE_URL="https://www.apple.com/macos/"
 
 # URL to be used if no AboutUpdateUrl is given for a minor macOS update
 NUDGE_MINOR_UPDATE_URL="https://support.apple.com/en-us/HT201222"
+
+# Requests per minute and client IP for the public JSON endpoint
+NUDGE_RATE_LIMIT_PER_MINUTE=600
+
+# Require multi-factor authentication for all admin users
+NUDGE_MFA_REQUIRED=true
 ```
 
-Please make sure to rebuild the [config cache](https://laravel.com/docs/11.x/configuration#configuration-caching) after adjusting these settings:
+Please make sure to rebuild the [config cache](https://laravel.com/docs/13.x/configuration#configuration-caching) after adjusting these settings:
 
 ```shell
 php artisan config:clear
